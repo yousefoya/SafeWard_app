@@ -19,6 +19,7 @@
 
     <!-- Emergency & Warning Accents -->
     <color name="alert_critical_rose">#D96B78</color>
+    <color name="alert_urgent_red">#D92D3A</color>
     <color name="alert_warning_amber">#F5DFA0</color>
     <color name="status_safe_mint">#C7E6DC</color>
 </resources>

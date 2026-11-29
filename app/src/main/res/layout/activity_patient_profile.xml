@@ -44,17 +44,6 @@
             </LinearLayout>
 
             <Button
-                android:id="@+id/devicesButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:backgroundTint="@color/text_soft_charcoal"
-                android:text="Devices"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="12sp" />
-
-            <Button
                 android:id="@+id/backButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -62,6 +51,38 @@
                 android:text="Log out"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Quick Navigation Row -->
+        <LinearLayout
+            android:id="@+id/quickNavRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/wardDashboardButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/csi_soft_sky_mist"
+                android:text="Ward Dashboard"
+                android:textAllCaps="false"
+                android:textColor="@color/text_soft_charcoal"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/devicesButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/status_safe_mint"
+                android:text="Devices &amp; Rooms"
+                android:textAllCaps="false"
+                android:textColor="@color/text_soft_charcoal"
                 android:textSize="12sp" />
         </LinearLayout>
 

@@ -23,6 +23,7 @@ object MockDataRepository {
 
     private val addedRooms = mutableListOf<RoomTelemetry>()
     private val addedDevices = mutableListOf<Device>()
+    private val roomOverrides = mutableMapOf<String, RoomTelemetry>()
 
     fun load(context: Context): MockData {
         cached?.let { return it }
@@ -35,7 +36,24 @@ object MockDataRepository {
     fun getUsers(context: Context): List<User> = load(context).users
 
     fun getRooms(context: Context): List<RoomTelemetry> = synchronized(addedRooms) {
-        load(context).rooms + addedRooms
+        val base = load(context).rooms + addedRooms
+        base.map { roomOverrides[it.roomId] ?: it }
+    }
+
+    fun hasRoomOverride(roomId: String): Boolean = synchronized(addedRooms) {
+        roomOverrides.containsKey(roomId)
+    }
+
+    fun updateRoomState(room: RoomTelemetry) {
+        synchronized(addedRooms) {
+            roomOverrides[room.roomId] = room
+        }
+    }
+
+    fun clearRoomOverrides() {
+        synchronized(addedRooms) {
+            roomOverrides.clear()
+        }
     }
 
     fun getDevices(context: Context): List<Device> = synchronized(addedDevices) {

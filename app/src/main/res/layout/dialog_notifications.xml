@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/bg_cloud_cream"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Emergency Notifications"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/closeSheetButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:backgroundTint="@color/surface_warm_linen"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="Close"
+            android:textAllCaps="false"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/systemNotificationNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_pill_rounded"
+        android:backgroundTint="@color/surface_warm_linen"
+        android:padding="10dp"
+        android:textColor="@color/text_muted_slate"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/clearNotificationsText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp"
+        android:paddingVertical="4dp"
+        android:text="Clear All"
+        android:textColor="@color/text_muted_slate"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/notificationsRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="280dp"
+        android:layout_marginTop="6dp" />
+
+    <TextView
+        android:id="@+id/emptyNotificationsText"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:gravity="center"
+        android:text="No notifications yet."
+        android:textColor="@color/text_muted_slate"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

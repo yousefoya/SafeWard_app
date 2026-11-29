@@ -25,6 +25,7 @@ import com.example.safeward.network.ServerConfig
 import com.example.safeward.network.SessionManager
 import com.example.safeward.network.TelemetryClient
 import com.example.safeward.network.TelemetryClientFactory
+import com.example.safeward.ui.dashboard.WardDashboardActivity
 import java.util.Locale
 
 /**
@@ -75,10 +76,13 @@ class PatientProfileActivity : AppCompatActivity(), TelemetryClient.Listener {
         }
 
         sessionManager = SessionManager(this)
-        if (sessionManager.current() == null) {
+        val session = sessionManager.current()
+        if (session == null) {
             backToLogin()
             return
         }
+        val isDoctorHome = session.role.equals("Doctor", ignoreCase = true)
+        val isFamily = session.role.equals("Family", ignoreCase = true)
 
         selectedRoomId = intent.getStringExtra(EXTRA_ROOM_ID)
 
@@ -110,13 +114,40 @@ class PatientProfileActivity : AppCompatActivity(), TelemetryClient.Listener {
         }
         updateMetricPills()
 
-        findViewById<Button>(R.id.devicesButton).setOnClickListener {
-            startActivity(Intent(this, DeviceManagementActivity::class.java))
+        val wardButton = findViewById<Button>(R.id.wardDashboardButton)
+        val devicesButton = findViewById<Button>(R.id.devicesButton)
+        val quickNavRow = findViewById<View>(R.id.quickNavRow)
+
+        if (isFamily) {
+            quickNavRow.visibility = View.GONE
+        } else {
+            wardButton.visibility = if (isDoctorHome) View.VISIBLE else View.GONE
+            wardButton.setOnClickListener {
+                startActivity(Intent(this, WardDashboardActivity::class.java))
+            }
+            devicesButton.setOnClickListener {
+                startActivity(Intent(this, DeviceManagementActivity::class.java))
+            }
         }
-        // This is the Doctor's home screen, so "Back" here means sign out.
-        findViewById<Button>(R.id.backButton).setOnClickListener {
-            sessionManager.clear()
-            backToLogin()
+
+        val backButton = findViewById<Button>(R.id.backButton)
+        if (isDoctorHome) {
+            backButton.text = "Log out"
+            backButton.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.alert_critical_rose)
+            )
+            backButton.setTextColor(ContextCompat.getColor(this, R.color.white))
+            backButton.setOnClickListener {
+                sessionManager.clear()
+                backToLogin()
+            }
+        } else {
+            backButton.text = "Back"
+            backButton.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.surface_warm_linen)
+            )
+            backButton.setTextColor(ContextCompat.getColor(this, R.color.text_soft_charcoal))
+            backButton.setOnClickListener { finish() }
         }
 
         roomSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -286,6 +317,11 @@ class PatientProfileActivity : AppCompatActivity(), TelemetryClient.Listener {
     }
 
     override fun onRoomTelemetry(room: RoomTelemetry) {
+        if (ServerConfig.DEFAULT.mode == ServerConfig.Mode.MOCK &&
+            MockDataRepository.hasRoomOverride(room.roomId)
+        ) {
+            return
+        }
         val idx = rooms.indexOfFirst { it.roomId == room.roomId }
         if (idx >= 0) rooms[idx] = room else rooms.add(room)
 

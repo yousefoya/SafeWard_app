@@ -4,6 +4,9 @@
 
     <!-- Required for the MQTT/TLS connection to the broker (Week 2+). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Required for emergency fall alert vibration and notifications. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
             android:allowBackup="false"
@@ -28,6 +31,9 @@
                 android:exported="false" />
         <activity
                 android:name=".ui.patient.DeviceManagementActivity"
+                android:exported="false" />
+        <activity
+                android:name=".ui.dashboard.WardDashboardActivity"
                 android:exported="false" />
         <activity
                 android:name=".MainActivity"
