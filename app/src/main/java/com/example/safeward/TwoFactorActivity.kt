@@ -1,17 +1,15 @@
 package com.example.safeward
 
-import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.safeward.data.MockDataRepository
 import com.example.safeward.network.SessionManager
-import com.example.safeward.ui.dashboard.WardDashboardActivity
-import com.example.safeward.ui.patient.PatientProfileActivity
-import com.example.safeward.ui.security.SecurityAuditActivity
+import com.example.safeward.ui.auth.OtpCodeView
+import com.example.safeward.ui.auth.RoleRouter
 
 class TwoFactorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,36 +26,31 @@ class TwoFactorActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.accountText).text =
             "Verification code for ${user.email} (${user.role})"
+        findViewById<TextView>(R.id.devOtpCodeText).text = user.mockOtp
 
-        // Demo only: there is no SMS/email gateway yet, so show where the code comes from.
-        findViewById<TextView>(R.id.demoHintText).text =
-            "Demo only: use the mock_otp for ${user.name} in mock_data.json"
-
-        val codeInput = findViewById<EditText>(R.id.verificationCodeInput)
+        val otpCodeView = findViewById<OtpCodeView>(R.id.otpCodeView)
+        val otpErrorText = findViewById<TextView>(R.id.otpErrorText)
         val verifyButton = findViewById<Button>(R.id.verifyButton)
 
+        val fillAction = View.OnClickListener {
+            otpCodeView.setCode(user.mockOtp)
+            otpErrorText.visibility = View.GONE
+        }
+        findViewById<View>(R.id.autoFillOtpButton).setOnClickListener(fillAction)
+        findViewById<View>(R.id.devOtpBanner).setOnClickListener(fillAction)
+
+        otpCodeView.onCodeChanged = { otpErrorText.visibility = View.GONE }
+
         verifyButton.setOnClickListener {
-            if (codeInput.text.toString().trim() == user.mockOtp) {
-                Toast.makeText(this, "Welcome ${user.name} (${user.role})", Toast.LENGTH_LONG).show()
-                // 2FA passed => open an encrypted session (Android Keystore, AES-GCM).
+            if (otpCodeView.getCode() == user.mockOtp) {
+                Toast.makeText(this, "Welcome ${user.name} (${user.role})", Toast.LENGTH_SHORT).show()
                 SessionManager(this).start(user)
-                // Route Security role to Zeina's Security Audit Log; other roles to Network Test until dashboards land.
-                // Doctor => Patient Profile; Nurse & Family => Ward Dashboard;
-                // Security => Audit Log.
-                val targetActivity = when {
-                    user.role.equals("Doctor", ignoreCase = true) -> PatientProfileActivity::class.java
-                    user.role.equals("Nurse", ignoreCase = true) -> WardDashboardActivity::class.java
-                    user.role.equals("Family", ignoreCase = true) -> WardDashboardActivity::class.java
-                    user.role.equals("Security", ignoreCase = true) -> SecurityAuditActivity::class.java
-                    else -> NetworkTestActivity::class.java
-                }
-                startActivity(
-                    Intent(this, targetActivity)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                )
+                RoleRouter.launchHome(this, user)
                 finish()
             } else {
-                codeInput.error = "Incorrect verification code"
+                otpErrorText.text = "Incorrect verification code"
+                otpErrorText.visibility = View.VISIBLE
+                otpCodeView.showError()
             }
         }
     }

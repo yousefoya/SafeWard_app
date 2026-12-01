@@ -1,91 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-            android:id="@+id/main"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="#FCFAF7"
-            android:fillViewport="true">
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_cloud_cream"
+    android:fillViewport="true">
 
     <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="SafeWard"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Two-factor authentication"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/accountText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_status_banner"
+            android:backgroundTint="@color/csi_soft_sky_mist"
+            android:padding="14dp"
+            android:text="Verification code for your account"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="14sp" />
+
+        <!-- Developer Mode OTP Banner -->
+        <LinearLayout
+            android:id="@+id/devOtpBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_dev_banner"
+            android:clickable="true"
+            android:focusable="true"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="14dp">
 
-        <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:text="SafeWard"
-                android:textColor="#2D343E"
-                android:textSize="32sp"
-                android:textStyle="bold" />
-
-        <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
-                android:text="Two-factor authentication"
-                android:textColor="#2D343E"
-                android:textSize="25sp"
-                android:textStyle="bold" />
-
-        <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Enter the 6-digit verification code to continue."
-                android:textColor="#626A73"
-                android:textSize="15sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <TextView
-                android:id="@+id/accountText"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_rounded"
+                    android:backgroundTint="@color/text_soft_charcoal"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="3dp"
+                    android:text="DEV MODE"
+                    android:textColor="@color/white"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Required OTP"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/autoFillOtpButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_rounded"
+                    android:backgroundTint="@color/surface_white"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Auto-fill"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/devOtpCodeText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="#CEE5F5"
-                android:padding="14dp"
-                android:text="Verification code sent to your account"
-                android:textColor="#2D343E"
-                android:textSize="14sp" />
-
-        <EditText
-                android:id="@+id/verificationCodeInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="10dp"
+                android:fontFamily="monospace"
                 android:gravity="center"
-                android:hint="Enter 6-digit code"
-                android:inputType="number"
-                android:maxLength="6"
-                android:minHeight="56dp"
-                android:padding="12dp"
-                android:textColor="#2D343E"
-                android:textColorHint="#858B93"
-                android:textSize="20sp"
-                android:backgroundTint="#D8D6E8" />
+                android:letterSpacing="0.22"
+                android:text="000000"
+                android:textColor="@color/text_soft_charcoal"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <com.example.safeward.ui.auth.OtpCodeView
+            android:id="@+id/otpCodeView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" />
+
+        <TextView
+            android:id="@+id/otpErrorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="@color/alert_critical_rose"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <Button
-                android:id="@+id/verifyButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:backgroundTint="#2D343E"
-                android:minHeight="52dp"
-                android:text="Verify code"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp" />
-
-        <TextView
-                android:id="@+id/demoHintText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center"
-                android:text="Demo only"
-                android:textColor="#626A73"
-                android:textSize="14sp" />
+            android:id="@+id/verifyButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:backgroundTint="@color/text_soft_charcoal"
+            android:minHeight="52dp"
+            android:text="Verify code"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 </ScrollView>
