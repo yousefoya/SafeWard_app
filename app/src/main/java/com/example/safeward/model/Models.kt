@@ -46,6 +46,26 @@ data class SecurityLog(
     val timestamp: String
 )
 
+/** Live Wi-Fi CSI signal sample on `safeward/rooms/{roomId}/csi_stream`. */
+data class CsiStreamSample(
+    val roomId: String,
+    val amplitude: Double,
+    val variance: Double,
+    val csiStatus: String,          // NORMAL | MOVEMENT | FALL_DETECTED | OFFLINE
+    val timestamp: String,
+    val nonce: String
+)
+
+/** Manual emergency SOS payload on `safeward/rooms/{roomId}/sos`. */
+data class SosAlert(
+    val roomId: String,
+    val patientName: String,
+    val source: String,
+    val message: String,
+    val timestamp: String,
+    val nonce: String
+)
+
 data class MockData(
     val version: String,
     val lastUpdated: String,

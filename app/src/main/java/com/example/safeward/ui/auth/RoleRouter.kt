@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.example.safeward.NetworkTestActivity
 import com.example.safeward.model.User
+import com.example.safeward.network.MqttForegroundService
 import com.example.safeward.ui.dashboard.WardDashboardActivity
 import com.example.safeward.ui.patient.PatientProfileActivity
 import com.example.safeward.ui.security.SecurityAuditActivity
@@ -21,6 +22,7 @@ object RoleRouter {
     }
 
     fun launchHome(context: Context, user: User) {
+        MqttForegroundService.start(context)
         context.startActivity(
             Intent(context, destinationFor(user.role))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

@@ -13,11 +13,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.safeward.model.CsiStreamSample
 import com.example.safeward.model.Device
 import com.example.safeward.model.RoomTelemetry
 import com.example.safeward.model.SecurityLog
+import com.example.safeward.model.SosAlert
 import com.example.safeward.network.ConnectionState
 import com.example.safeward.network.MessageValidator
+import com.example.safeward.network.MqttForegroundService
 import com.example.safeward.network.SecurityAuditBus
 import com.example.safeward.network.ServerConfig
 import com.example.safeward.network.SessionManager
@@ -80,6 +83,7 @@ class NetworkTestActivity : AppCompatActivity(), TelemetryClient.Listener {
             startActivity(Intent(this, SecurityAuditActivity::class.java))
         }
         findViewById<Button>(R.id.logoutButton).setOnClickListener {
+            MqttForegroundService.stop(this)
             sessionManager.clear()
             backToLogin()
         }
@@ -195,6 +199,19 @@ class NetworkTestActivity : AppCompatActivity(), TelemetryClient.Listener {
         log("[ROOM ${room.roomId}] ${room.patientName} ${room.csiStatus}$alert\n" +
             "    HR ${room.heartRateBpm}  SpO2 ${room.spo2Percent}%  " +
             "T ${room.temperatureC}°C  BR ${room.breathingRpm}")
+    }
+
+    private var csiLogSamples = 0
+
+    override fun onCsiStream(sample: CsiStreamSample) {
+        if (csiLogSamples < 6) {
+            csiLogSamples++
+            log("[CSI ${sample.roomId}] ${sample.csiStatus} amp=${sample.amplitude} var=${sample.variance}")
+        }
+    }
+
+    override fun onSosAlert(alert: SosAlert) {
+        log("[SOS ${alert.roomId}] ${alert.patientName} (${alert.source}) — ${alert.message}")
     }
 
     override fun onSecurityEvent(log: SecurityLog) {

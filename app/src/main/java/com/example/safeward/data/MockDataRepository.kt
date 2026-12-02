@@ -1,11 +1,13 @@
 package com.example.safeward.data
 
 import android.content.Context
+import com.example.safeward.model.CsiStreamSample
 import com.example.safeward.model.Device
 import com.example.safeward.model.HistoryLog
 import com.example.safeward.model.MockData
 import com.example.safeward.model.RoomTelemetry
 import com.example.safeward.model.SecurityLog
+import com.example.safeward.model.SosAlert
 import com.example.safeward.model.User
 import org.json.JSONArray
 import org.json.JSONObject
@@ -121,7 +123,7 @@ object MockDataRepository {
         mockOtp = o.optString("mock_otp")
     )
 
-    private fun parseDevice(o: JSONObject) = Device(
+    fun parseDevice(o: JSONObject) = Device(
         deviceId = o.getString("device_id"),
         roomId = o.optString("room_id"),
         type = o.optString("type"),
@@ -140,7 +142,7 @@ object MockDataRepository {
         timestamp = o.optString("timestamp")
     )
 
-    private fun parseSecurity(o: JSONObject) = SecurityLog(
+    fun parseSecurity(o: JSONObject) = SecurityLog(
         logId = o.getString("log_id"),
         attackType = o.optString("attack_type"),
         roomId = o.optString("room_id"),
@@ -149,6 +151,33 @@ object MockDataRepository {
         actionTaken = o.optString("action_taken"),
         timestamp = o.optString("timestamp")
     )
+
+    fun parseCsiStream(o: JSONObject) = CsiStreamSample(
+        roomId = o.getString("room_id"),
+        amplitude = o.optDouble("amplitude", 0.0),
+        variance = o.optDouble("variance", 0.0),
+        csiStatus = o.optString("csi_status", "NORMAL"),
+        timestamp = o.getString("timestamp"),
+        nonce = o.getString("nonce")
+    )
+
+    fun parseSosAlert(o: JSONObject) = SosAlert(
+        roomId = o.getString("room_id"),
+        patientName = o.optString("patient_name"),
+        source = o.optString("source", "PATIENT_APP"),
+        message = o.optString("message", "Manual SOS triggered"),
+        timestamp = o.getString("timestamp"),
+        nonce = o.getString("nonce")
+    )
+
+    fun serializeSosAlert(alert: SosAlert): String = JSONObject()
+        .put("room_id", alert.roomId)
+        .put("patient_name", alert.patientName)
+        .put("source", alert.source)
+        .put("message", alert.message)
+        .put("timestamp", alert.timestamp)
+        .put("nonce", alert.nonce)
+        .toString()
 
     private inline fun <T> JSONArray?.mapObjects(transform: (JSONObject) -> T): List<T> {
         if (this == null) return emptyList()

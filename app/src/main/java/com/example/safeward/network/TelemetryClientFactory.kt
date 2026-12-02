@@ -7,6 +7,6 @@ object TelemetryClientFactory {
     fun create(context: Context, config: ServerConfig = ServerConfig.DEFAULT): TelemetryClient =
         when (config.mode) {
             ServerConfig.Mode.MOCK -> MockTelemetryClient(context, config)
-            ServerConfig.Mode.LIVE -> MqttTelemetryClient(config)
+            ServerConfig.Mode.LIVE -> MqttTelemetryClient(context, config)
         }
 }

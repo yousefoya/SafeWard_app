@@ -7,6 +7,9 @@
     <!-- Required for emergency fall alert vibration and notifications. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application
             android:allowBackup="false"
@@ -36,7 +39,13 @@
                 android:exported="false" />
         <activity
                 android:name=".ui.dashboard.WardDashboardActivity"
-                android:exported="false" />
+                android:exported="false"
+                android:showWhenLocked="true"
+                android:turnScreenOn="true" />
+        <service
+                android:name=".network.MqttForegroundService"
+                android:exported="false"
+                android:foregroundServiceType="dataSync" />
         <activity
                 android:name=".MainActivity"
                 android:exported="true">

@@ -33,6 +33,7 @@ import com.example.safeward.data.MockDataRepository
 import com.example.safeward.model.Device
 import com.example.safeward.model.SecurityLog
 import com.example.safeward.network.ConnectionState
+import com.example.safeward.network.MqttForegroundService
 import com.example.safeward.network.SecurityAuditBus
 import com.example.safeward.network.ServerConfig
 import com.example.safeward.network.SessionManager
@@ -171,6 +172,7 @@ class SecurityAuditActivity : AppCompatActivity(), TelemetryClient.Listener, Sec
             startActivity(Intent(this, NetworkTestActivity::class.java))
         }
         findViewById<Button>(R.id.logoutButton).setOnClickListener {
+            MqttForegroundService.stop(this)
             sessionManager.clear()
             backToLogin()
         }

@@ -21,6 +21,7 @@ import com.example.safeward.model.Device
 import com.example.safeward.model.RoomTelemetry
 import com.example.safeward.model.SecurityLog
 import com.example.safeward.network.ConnectionState
+import com.example.safeward.network.MqttForegroundService
 import com.example.safeward.network.ServerConfig
 import com.example.safeward.network.SessionManager
 import com.example.safeward.network.TelemetryClient
@@ -138,6 +139,7 @@ class PatientProfileActivity : AppCompatActivity(), TelemetryClient.Listener {
             )
             backButton.setTextColor(ContextCompat.getColor(this, R.color.white))
             backButton.setOnClickListener {
+                MqttForegroundService.stop(this)
                 sessionManager.clear()
                 backToLogin()
             }

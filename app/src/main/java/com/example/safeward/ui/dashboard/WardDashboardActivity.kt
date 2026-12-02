@@ -40,10 +40,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.safeward.MainActivity
 import com.example.safeward.R
 import com.example.safeward.data.MockDataRepository
+import com.example.safeward.model.CsiStreamSample
 import com.example.safeward.model.Device
 import com.example.safeward.model.RoomTelemetry
 import com.example.safeward.model.SecurityLog
+import com.example.safeward.model.SosAlert
 import com.example.safeward.network.ConnectionState
+import com.example.safeward.network.MqttForegroundService
 import com.example.safeward.network.ServerConfig
 import com.example.safeward.network.SessionManager
 import com.example.safeward.network.TelemetryClient
@@ -187,6 +190,7 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
         } else {
             logoutButton.text = "Log out"
             logoutButton.setOnClickListener {
+                MqttForegroundService.stop(this)
                 sessionManager.clear()
                 backToLogin()
             }
@@ -280,14 +284,38 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
 
     override fun onResume() {
         super.onResume()
+        MqttForegroundService.setUiActive(true)
         loadInitialData()
         connectStream()
+        handleAlertLaunchIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAlertLaunchIntent(intent)
     }
 
     override fun onPause() {
+        MqttForegroundService.setUiActive(false)
         client?.disconnect()
         stopAlarmEffects()
         super.onPause()
+    }
+
+    private fun handleAlertLaunchIntent(launchIntent: Intent?) {
+        val alertRoomId = launchIntent?.getStringExtra(EXTRA_ALERT_ROOM_ID) ?: return
+        val alertMsg = launchIntent.getStringExtra(EXTRA_ALERT_MESSAGE)
+        launchIntent.removeExtra(EXTRA_ALERT_ROOM_ID)
+        launchIntent.removeExtra(EXTRA_ALERT_MESSAGE)
+
+        val room = rooms.firstOrNull { it.roomId == alertRoomId } ?: return
+        selectedRoomId = room.roomId
+        renderDashboard()
+        showFallAlert(
+            room,
+            alertMsg ?: "Emergency alert in Room ${room.roomId} — ${room.patientName}"
+        )
     }
 
     override fun onDestroy() {
@@ -748,10 +776,47 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
         applyRoomUpdate(room, fromSimulation = false)
     }
 
+    override fun onCsiStream(sample: CsiStreamSample) {
+        if (sample.roomId != selectedRoomId) return
+        val room = rooms.firstOrNull { it.roomId == sample.roomId } ?: return
+        if (ServerConfig.DEFAULT.mode == ServerConfig.Mode.MOCK &&
+            MockDataRepository.hasRoomOverride(sample.roomId)
+        ) {
+            return
+        }
+        csiWaveView.setCsiStatus(sample.csiStatus)
+        val rssiPart = deviceRssiByRoom[sample.roomId]?.let { " • ${it} dBm" }.orEmpty()
+        csiSummaryText.text = String.format(
+            Locale.US,
+            "Room %s (%s): %s • Amp %.2f • Var %.2f%s",
+            room.roomId,
+            room.patientName,
+            sample.csiStatus,
+            sample.amplitude,
+            sample.variance,
+            rssiPart
+        )
+    }
+
+    override fun onSosAlert(alert: SosAlert) {
+        val room = rooms.firstOrNull { it.roomId == alert.roomId } ?: return
+        val updated = room.copy(
+            csiStatus = "FALL_DETECTED",
+            fallDetected = true,
+            fallConfidence = 1.0,
+            timestamp = alert.timestamp
+        )
+        MockDataRepository.updateRoomState(updated)
+        notifiedFallRooms.remove(updated.roomId)
+        applyRoomUpdate(updated, fromSimulation = true)
+    }
+
     override fun onSecurityEvent(log: SecurityLog) = Unit
     override fun onMessageRejected(roomId: String, reason: String) = Unit
 
     companion object {
         private const val CHANNEL_FALL_ALERTS = "safeward_fall_alerts"
+        const val EXTRA_ALERT_ROOM_ID = "com.example.safeward.EXTRA_ALERT_ROOM_ID"
+        const val EXTRA_ALERT_MESSAGE = "com.example.safeward.EXTRA_ALERT_MESSAGE"
     }
 }

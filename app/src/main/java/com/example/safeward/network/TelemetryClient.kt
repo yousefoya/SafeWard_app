@@ -1,8 +1,10 @@
 package com.example.safeward.network
 
+import com.example.safeward.model.CsiStreamSample
 import com.example.safeward.model.Device
 import com.example.safeward.model.RoomTelemetry
 import com.example.safeward.model.SecurityLog
+import com.example.safeward.model.SosAlert
 
 /**
  * Single entry point the UI uses to receive live data.
@@ -18,9 +20,14 @@ interface TelemetryClient {
 
     fun disconnect()
 
+    /** Publishes a manual patient SOS alert to `safeward/rooms/{roomId}/sos`. */
+    fun publishSos(alert: SosAlert) {}
+
     interface Listener {
         fun onStateChanged(state: ConnectionState, message: String? = null) {}
         fun onRoomTelemetry(room: RoomTelemetry) {}
+        fun onCsiStream(sample: CsiStreamSample) {}
+        fun onSosAlert(alert: SosAlert) {}
         fun onDeviceStatus(device: Device) {}
         fun onSecurityEvent(log: SecurityLog) {}
         /** A message was dropped by [MessageValidator] (e.g. replay attempt). */
