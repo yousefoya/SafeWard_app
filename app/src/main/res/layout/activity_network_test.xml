@@ -6,14 +6,14 @@
               android:layout_height="match_parent"
               android:background="@color/bg_cloud_cream"
               android:orientation="vertical"
-              android:padding="24dp"
+              android:padding="20dp"
               tools:context=".NetworkTestActivity">
 
     <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Network Layer Test"
+            android:layout_marginTop="8dp"
+            android:text="Network &amp; Attack Simulator"
             android:textColor="@color/text_soft_charcoal"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -24,25 +24,76 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_muted_slate"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
     <TextView
             android:id="@+id/stateText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@color/security_soft_lavender"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_status_banner"
             android:padding="12dp"
             android:text="DISCONNECTED"
             android:textColor="@color/text_soft_charcoal"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
+    <!-- Attack Simulation Controls -->
+    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_security_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+        <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Security Defense Simulation (safeward/security/audit)"
+                android:textColor="@color/text_soft_charcoal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+            <Button
+                    android:id="@+id/simulateReplayButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/alert_warning_amber"
+                    android:text="Simulate Replay"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="13sp" />
+
+            <Button
+                    android:id="@+id/simulateSpoofButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/vitals_blush_petal"
+                    android:text="Simulate Spoof"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <ScrollView
+            android:id="@+id/logScrollView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="12dp"
             android:layout_weight="1"
-            android:background="@color/surface_white">
+            android:background="@drawable/bg_security_card">
 
         <TextView
                 android:id="@+id/logText"
@@ -58,28 +109,56 @@
     <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
         <Button
                 android:id="@+id/reconnectButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/text_soft_charcoal"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
                 android:text="Reconnect"
                 android:textAllCaps="false"
-                android:textColor="@color/white" />
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+
+        <Button
+                android:id="@+id/openAuditLogButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/security_soft_lavender"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
+                android:text="Audit Log"
+                android:textAllCaps="false"
+                android:textColor="@color/text_soft_charcoal"
+                android:textSize="12sp" />
 
         <Button
                 android:id="@+id/logoutButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/alert_critical_rose"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
                 android:text="Log out"
                 android:textAllCaps="false"
-                android:textColor="@color/white" />
+                android:textColor="@color/white"
+                android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

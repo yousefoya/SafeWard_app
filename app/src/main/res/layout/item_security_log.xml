@@ -83,10 +83,23 @@
                 android:id="@+id/logIdText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
                 android:fontFamily="monospace"
                 android:text="sec_01"
                 android:textColor="@color/text_muted_slate"
                 android:textSize="11sp" />
+
+        <TextView
+                android:id="@+id/blockToggleButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_rounded"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
+                android:text="Unblock"
+                android:textColor="@color/text_soft_charcoal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
     </LinearLayout>
 
 </LinearLayout>

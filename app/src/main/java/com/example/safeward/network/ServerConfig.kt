@@ -27,12 +27,19 @@ data class ServerConfig(
     }
 }
 
-/** MQTT topic contract (to be confirmed with the backend team). */
+/** Unified Week-2 MQTT topic contract shared across Android & Networking teams. */
 object Topics {
-    const val ROOM_TELEMETRY = "safeward/ward/+/telemetry"   // + = room_id
-    const val FALL_ALERTS = "safeward/ward/+/alerts"
+    const val ROOM_TELEMETRY = "safeward/rooms/+/telemetry"     // + = room_id
+    const val CSI_STREAM = "safeward/rooms/+/csi_stream"        // + = room_id
+    const val ROOM_SOS = "safeward/rooms/+/sos"                 // + = room_id
     const val DEVICE_STATUS = "safeward/devices/+/status"
-    const val SECURITY_LOG = "safeward/security/log"
+    const val SECURITY_AUDIT = "safeward/security/audit"
 
-    fun roomTelemetry(roomId: String) = "safeward/ward/$roomId/telemetry"
+    // Legacy aliases kept so existing Week-1 references continue to compile cleanly.
+    const val FALL_ALERTS = ROOM_SOS
+    const val SECURITY_LOG = SECURITY_AUDIT
+
+    fun roomTelemetry(roomId: String) = "safeward/rooms/$roomId/telemetry"
+    fun roomCsiStream(roomId: String) = "safeward/rooms/$roomId/csi_stream"
+    fun roomSos(roomId: String) = "safeward/rooms/$roomId/sos"
 }
