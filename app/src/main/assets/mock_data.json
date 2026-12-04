@@ -34,6 +34,14 @@
       "email": "zeina@safeward.jo",
       "two_fa_enabled": true,
       "mock_otp": "619402"
+    },
+    {
+      "user_id": "u_05",
+      "name": "Ahmad Al-Masri",
+      "role": "Patient",
+      "email": "ahmad@safeward.jo",
+      "two_fa_enabled": true,
+      "mock_otp": "364281"
     }
   ],
   "rooms": [

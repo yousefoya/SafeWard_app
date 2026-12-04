@@ -1,6 +1,7 @@
 package com.example.safeward
 
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.text.Editable
 import android.text.TextWatcher
 import android.transition.AutoTransition
@@ -38,8 +39,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var otpCodeView: OtpCodeView
     private lateinit var otpErrorText: TextView
     private lateinit var continueButton: Button
+    private lateinit var autoFillOtpButton: View
+    private lateinit var devOtpBanner: View
 
     private var activeOtpUser: User? = null
+    private var otpLockoutTimer: CountDownTimer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,6 +73,8 @@ class MainActivity : AppCompatActivity() {
         otpCodeView = findViewById(R.id.otpCodeView)
         otpErrorText = findViewById(R.id.otpErrorText)
         continueButton = findViewById(R.id.continueButton)
+        autoFillOtpButton = findViewById(R.id.autoFillOtpButton)
+        devOtpBanner = findViewById(R.id.devOtpBanner)
 
         // Reset OTP step if the user edits their email or changes role after clicking Sign In.
         emailInput.addTextChangedListener(object : TextWatcher {
@@ -100,8 +106,8 @@ class MainActivity : AppCompatActivity() {
                 otpErrorText.visibility = View.GONE
             }
         }
-        findViewById<View>(R.id.autoFillOtpButton).setOnClickListener(fillAction)
-        findViewById<View>(R.id.devOtpBanner).setOnClickListener(fillAction)
+        autoFillOtpButton.setOnClickListener(fillAction)
+        devOtpBanner.setOnClickListener(fillAction)
 
         otpCodeView.onCodeChanged = {
             otpErrorText.visibility = View.GONE
@@ -117,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         devOtpCodeText.text = user.mockOtp
         devOtpAccountHint.text = "Account: ${user.name} • Role: ${user.role}"
         continueButton.text = "Verify & Sign In"
+        applySavedOtpLockout(user.userId)
 
         if (otpSection.visibility != View.VISIBLE) {
             TransitionManager.beginDelayedTransition(
@@ -128,11 +135,74 @@ class MainActivity : AppCompatActivity() {
 
         mainScroll.post {
             mainScroll.smoothScrollTo(0, continueButton.bottom)
-            otpCodeView.focusFirst()
+            if (otpCodeView.isEnabled) otpCodeView.focusFirst()
         }
     }
 
+    private fun applySavedOtpLockout(userId: String) {
+        val preferences = getSharedPreferences(OTP_PREFS, MODE_PRIVATE)
+        val attemptsKey = attemptsKey(userId)
+        val lockUntilKey = lockUntilKey(userId)
+        val lockUntil = preferences.getLong(lockUntilKey, 0L)
+
+        if (lockUntil > System.currentTimeMillis()) {
+            startOtpLockout(userId, lockUntil)
+        } else {
+            if (lockUntil != 0L) {
+                preferences.edit()
+                    .remove(attemptsKey)
+                    .remove(lockUntilKey)
+                    .apply()
+            }
+            setOtpControlsEnabled(true)
+        }
+    }
+
+    private fun startOtpLockout(userId: String, lockUntil: Long) {
+        setOtpControlsEnabled(false)
+        otpLockoutTimer?.cancel()
+        otpLockoutTimer = object : CountDownTimer(
+            (lockUntil - System.currentTimeMillis()).coerceAtLeast(0L),
+            1_000L
+        ) {
+            override fun onTick(millisUntilFinished: Long) {
+                if (activeOtpUser?.userId != userId) return
+                val minutes = (millisUntilFinished + 59_999L) / 60_000L
+                otpErrorText.text =
+                    "Too many incorrect codes. Try again in $minutes min."
+                otpErrorText.visibility = View.VISIBLE
+            }
+
+            override fun onFinish() {
+                getSharedPreferences(OTP_PREFS, MODE_PRIVATE).edit()
+                    .remove(attemptsKey(userId))
+                    .remove(lockUntilKey(userId))
+                    .apply()
+                if (activeOtpUser?.userId == userId) {
+                    setOtpControlsEnabled(true)
+                    otpErrorText.visibility = View.GONE
+                }
+            }
+        }.start()
+    }
+
+    private fun setOtpControlsEnabled(enabled: Boolean) {
+        otpCodeView.isEnabled = enabled
+        for (index in 0 until otpCodeView.childCount) {
+            otpCodeView.getChildAt(index).isEnabled = enabled
+        }
+        continueButton.isEnabled = enabled
+        autoFillOtpButton.isEnabled = enabled
+        devOtpBanner.isEnabled = enabled
+    }
+
+    private fun attemptsKey(userId: String) = "failed_attempts_$userId"
+
+    private fun lockUntilKey(userId: String) = "lock_until_$userId"
+
     private fun hideOtpSection() {
+        otpLockoutTimer?.cancel()
+        otpLockoutTimer = null
         activeOtpUser = null
         if (otpSection.visibility != View.GONE) {
             TransitionManager.beginDelayedTransition(
@@ -144,6 +214,7 @@ class MainActivity : AppCompatActivity() {
         otpCodeView.clear()
         otpErrorText.visibility = View.GONE
         continueButton.text = "Sign In"
+        setOtpControlsEnabled(true)
     }
 
     private fun handleSignIn() {
@@ -191,15 +262,44 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (enteredOtp != user.mockOtp) {
-            otpErrorText.text = "Incorrect verification code"
-            otpErrorText.visibility = View.VISIBLE
+            val preferences = getSharedPreferences(OTP_PREFS, MODE_PRIVATE)
+            val attemptsKey = attemptsKey(user.userId)
+            val lockUntilKey = lockUntilKey(user.userId)
+            val attempts = preferences.getInt(attemptsKey, 0) + 1
+            preferences.edit().putInt(attemptsKey, attempts).apply()
             otpCodeView.showError()
+
+            if (attempts >= MAX_OTP_ATTEMPTS) {
+                val lockUntil = System.currentTimeMillis() + OTP_LOCKOUT_DURATION_MS
+                preferences.edit().putLong(lockUntilKey, lockUntil).apply()
+                startOtpLockout(user.userId, lockUntil)
+            } else {
+                val remaining = MAX_OTP_ATTEMPTS - attempts
+                otpErrorText.text =
+                    "Incorrect verification code. $remaining attempts remaining."
+                otpErrorText.visibility = View.VISIBLE
+            }
             return
         }
 
+        getSharedPreferences(OTP_PREFS, MODE_PRIVATE).edit()
+            .remove(attemptsKey(user.userId))
+            .remove(lockUntilKey(user.userId))
+            .apply()
         Toast.makeText(this, "Welcome ${user.name} (${user.role})", Toast.LENGTH_SHORT).show()
         SessionManager(this).start(user)
         RoleRouter.launchHome(this, user)
         finish()
+    }
+
+    override fun onDestroy() {
+        otpLockoutTimer?.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val OTP_PREFS = "safeward_otp_lockout"
+        private const val MAX_OTP_ATTEMPTS = 3
+        private const val OTP_LOCKOUT_DURATION_MS = 15 * 60 * 1000L
     }
 }

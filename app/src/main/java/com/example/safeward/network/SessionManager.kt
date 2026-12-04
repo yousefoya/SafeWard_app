@@ -18,7 +18,7 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * - The session is encrypted with AES-256-GCM using a key held in the Android Keystore
  *   (the key never leaves secure hardware / cannot be exported).
- * - Sessions expire after [SESSION_TIMEOUT_MS].
+ * - Sessions expire after [SESSION_TIMEOUT_MS] without user interaction.
  * - Week 1: the token is generated locally. Week 2+: it will be issued by the server.
  */
 class SessionManager(context: Context) {
@@ -42,6 +42,22 @@ class SessionManager(context: Context) {
             token = newToken(),
             expiresAt = System.currentTimeMillis() + SESSION_TIMEOUT_MS
         )
+        save(session)
+        return session
+    }
+
+    /**
+     * Extends the active session after a user interaction.
+     * Returns null when the session is missing or has already expired.
+     */
+    fun recordActivity(): Session? {
+        val session = current() ?: return null
+        val updated = session.copy(expiresAt = System.currentTimeMillis() + SESSION_TIMEOUT_MS)
+        save(updated)
+        return updated
+    }
+
+    private fun save(session: Session) {
         val json = JSONObject()
             .put("user_id", session.userId)
             .put("role", session.role)
@@ -49,7 +65,6 @@ class SessionManager(context: Context) {
             .put("expires_at", session.expiresAt)
             .toString()
         prefs.edit().putString(KEY_SESSION, encrypt(json)).apply()
-        return session
     }
 
     /** Returns the active session, or null if missing, expired or tampered with. */

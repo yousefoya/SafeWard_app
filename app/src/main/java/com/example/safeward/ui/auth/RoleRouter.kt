@@ -7,6 +7,7 @@ import com.example.safeward.NetworkTestActivity
 import com.example.safeward.model.User
 import com.example.safeward.network.MqttForegroundService
 import com.example.safeward.ui.dashboard.WardDashboardActivity
+import com.example.safeward.ui.patient.PatientHomeActivity
 import com.example.safeward.ui.patient.PatientProfileActivity
 import com.example.safeward.ui.security.SecurityAuditActivity
 
@@ -15,6 +16,7 @@ object RoleRouter {
 
     fun destinationFor(role: String): Class<out Activity> = when {
         role.equals("Doctor", ignoreCase = true) -> PatientProfileActivity::class.java
+        role.equals("Patient", ignoreCase = true) -> PatientHomeActivity::class.java
         role.equals("Nurse", ignoreCase = true) -> WardDashboardActivity::class.java
         role.equals("Family", ignoreCase = true) -> WardDashboardActivity::class.java
         role.equals("Security", ignoreCase = true) -> SecurityAuditActivity::class.java

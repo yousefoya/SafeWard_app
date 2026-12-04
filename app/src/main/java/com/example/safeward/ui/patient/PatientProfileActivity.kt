@@ -132,6 +132,12 @@ class PatientProfileActivity : AppCompatActivity(), TelemetryClient.Listener {
         }
 
         val backButton = findViewById<Button>(R.id.backButton)
+        findViewById<Button>(R.id.openHistoryLogButton).setOnClickListener {
+            startActivity(
+                Intent(this, HistoryLogActivity::class.java)
+                    .putExtra(HistoryLogActivity.EXTRA_ROOM_ID, selectedRoomId)
+            )
+        }
         if (isDoctorHome) {
             backButton.text = "Log out"
             backButton.backgroundTintList = ColorStateList.valueOf(

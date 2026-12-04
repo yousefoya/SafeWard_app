@@ -414,6 +414,16 @@
                 android:text="No recorded events for this room."
                 android:textColor="@color/text_muted_slate"
                 android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/openHistoryLogButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="@color/csi_soft_sky_mist"
+                android:text="View Full History"
+                android:textAllCaps="false"
+                android:textColor="@color/text_soft_charcoal" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -7,5 +7,6 @@
         <item>Nurse</item>
         <item>Family</item>
         <item>Security</item>
+        <item>Patient</item>
     </string-array>
 </resources>
