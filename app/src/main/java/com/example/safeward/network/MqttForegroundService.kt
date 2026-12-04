@@ -126,7 +126,10 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
     override fun onRoomTelemetry(room: RoomTelemetry) {
         listeners.forEach { it.onRoomTelemetry(room) }
         val isFall = room.fallDetected || room.csiStatus.equals("FALL_DETECTED", ignoreCase = true)
-        if (isFall && !uiActive && alertedNonces.add("fall_${room.roomId}_${room.nonce}")) {
+        val role = SessionManager(this).current()?.role
+        if (isFall && shouldReceiveEmergencyNotifications(role) && !uiActive &&
+            alertedNonces.add("fall_${room.roomId}_${room.nonce}")
+        ) {
             val msg = "Fall detected in Room ${room.roomId} — ${room.patientName} (HR ${room.heartRateBpm} bpm)"
             postUrgentAlertNotification(room.roomId, msg)
         }
@@ -150,7 +153,10 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
                 )
             }
         listeners.forEach { it.onSosAlert(alert) }
-        if (!uiActive && alertedNonces.add("sos_${alert.roomId}_${alert.nonce}")) {
+        val role = SessionManager(this).current()?.role
+        if (shouldReceiveEmergencyNotifications(role) && !uiActive &&
+            alertedNonces.add("sos_${alert.roomId}_${alert.nonce}")
+        ) {
             val msg = "SOS from Room ${alert.roomId} (${alert.patientName}): ${alert.message}"
             postUrgentAlertNotification(alert.roomId, msg)
         }
@@ -223,6 +229,7 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
     }
 
     private fun postUrgentAlertNotification(roomId: String, message: String) {
+        if (!shouldReceiveEmergencyNotifications(SessionManager(this).current()?.role)) return
         if (!canPostNotifications()) return
         val alertIntent = Intent(this, WardDashboardActivity::class.java).apply {
             putExtra(WardDashboardActivity.EXTRA_ALERT_ROOM_ID, roomId)
@@ -321,6 +328,10 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
             }
             ContextCompat.startForegroundService(context.applicationContext, intent)
         }
+
+        /** Emergency Fall & SOS notifications are restricted to clinical responders (Doctor & Nurse). */
+        fun shouldReceiveEmergencyNotifications(role: String?): Boolean =
+            role.equals("Doctor", ignoreCase = true) || role.equals("Nurse", ignoreCase = true)
 
         fun setUiActive(active: Boolean) {
             uiActive = active
