@@ -110,6 +110,13 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
         }
         updateFilterStyles()
 
+        findViewById<Button>(R.id.csiVisualizationButton).setOnClickListener {
+            startActivity(Intent(this, CsiVisualizationActivity::class.java))
+        }
+        findViewById<Button>(R.id.familyDashboardButton).setOnClickListener {
+            startActivity(Intent(this, FamilyDashboardActivity::class.java))
+        }
+        findViewById<Button>(R.id.exportDevicesButton).setOnClickListener { showExportDevicesDialog() }
         findViewById<Button>(R.id.addRoomButton).setOnClickListener { showAddRoomDialog() }
         findViewById<Button>(R.id.patientProfileButton).setOnClickListener {
             startActivity(
@@ -148,8 +155,8 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
 
         val filtered = when (selectedFilter) {
             Filter.ALL -> all
-            Filter.CSI -> all.filter { it.type.contains("CSI", ignoreCase = true) }
-            Filter.MED -> all.filter { it.type.contains("MAX30102", ignoreCase = true) || it.type.contains("Temp", ignoreCase = true) }
+            Filter.CSI -> all.filter { ReportExporter.resolveNodeModel(it) == "ESP32-S3" }
+            Filter.MED -> all.filter { ReportExporter.resolveNodeModel(it) == "ESP32-C3" }
             Filter.OFFLINE -> all.filter { !it.status.equals("ONLINE", ignoreCase = true) }
         }
 
@@ -168,7 +175,7 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
 
         val nextRoomNum = (MockDataRepository.getRooms(this).mapNotNull { it.roomId.toIntOrNull() }.maxOrNull() ?: 103) + 1
         inputRoomId.setText(nextRoomNum.toString())
-        inputCsiDeviceId.setText("ESP32_CSI_$nextRoomNum")
+        inputCsiDeviceId.setText("ESP32_S3_CSI_$nextRoomNum")
 
         AlertDialog.Builder(this)
             .setTitle("Add New Room")
@@ -177,7 +184,7 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
                 val roomId = inputRoomId.text.toString().trim()
                 val patientName = inputPatientName.text.toString().trim()
                 val age = inputPatientAge.text.toString().trim().toIntOrNull()
-                val csiId = inputCsiDeviceId.text.toString().trim().ifEmpty { "ESP32_CSI_$roomId" }
+                val csiId = inputCsiDeviceId.text.toString().trim().ifEmpty { "ESP32_S3_CSI_$roomId" }
 
                 if (roomId.isEmpty() || patientName.isEmpty() || age == null) {
                     Toast.makeText(this, "Please fill Room Number, Patient Name, and Age.", Toast.LENGTH_SHORT).show()
@@ -204,7 +211,7 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
                     Device(
                         deviceId = csiId,
                         roomId = roomId,
-                        type = "Wi-Fi CSI Node",
+                        type = "ESP32-S3 Wi-Fi CSI Node",
                         status = "ONLINE",
                         rssiDbm = -49,
                         tlsVerified = true,
@@ -214,9 +221,9 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
                 if (checkboxMedSensor.isChecked) {
                     newDevices.add(
                         Device(
-                            deviceId = "ESP32_MED_$roomId",
+                            deviceId = "ESP32_C3_MED_$roomId",
                             roomId = roomId,
-                            type = "MAX30102 + Temp",
+                            type = "ESP32-C3 MAX30102 + Temp",
                             status = "ONLINE",
                             rssiDbm = -51,
                             tlsVerified = true,
@@ -229,6 +236,29 @@ class DeviceManagementActivity : AppCompatActivity(), TelemetryClient.Listener {
                 newDevices.forEach { devices[it.deviceId] = it }
                 renderDevices()
                 Toast.makeText(this, "Room $roomId ($patientName) added", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showExportDevicesDialog() {
+        val list = devices.values.toList()
+        if (list.isEmpty()) {
+            Toast.makeText(this, "No devices to export.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val options = arrayOf("Export Devices PDF", "Export Devices CSV")
+        AlertDialog.Builder(this)
+            .setTitle("Export ESP32-C3 / S3 Report")
+            .setItems(options) { _, which ->
+                val result = if (which == 0) {
+                    ReportExporter.exportDevicesPdf(this, list)
+                } else {
+                    ReportExporter.exportDevicesCsv(this, list)
+                }
+                result
+                    .onSuccess { path -> Toast.makeText(this, "Saved: $path", Toast.LENGTH_LONG).show() }
+                    .onFailure { err -> Toast.makeText(this, "Export failed: ${err.message}", Toast.LENGTH_LONG).show() }
             }
             .setNegativeButton("Cancel", null)
             .show()

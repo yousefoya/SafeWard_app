@@ -36,6 +36,12 @@
                 android:name=".ui.patient.PatientProfileActivity"
                 android:exported="false" />
         <activity
+                android:name=".ui.patient.CsiVisualizationActivity"
+                android:exported="false" />
+        <activity
+                android:name=".ui.patient.FamilyDashboardActivity"
+                android:exported="false" />
+        <activity
                 android:name=".ui.patient.HistoryLogActivity"
                 android:exported="false" />
         <activity

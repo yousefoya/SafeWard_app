@@ -53,7 +53,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="ESP32 Wi-Fi CSI Node ID"
+        android:text="ESP32-S3 Wi-Fi CSI Node ID"
         android:textColor="@color/text_muted_slate"
         android:textSize="12sp" />
 
@@ -62,7 +62,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:hint="e.g. ESP32_CSI_104"
+        android:hint="e.g. ESP32_S3_CSI_104"
         android:inputType="text" />
 
     <CheckBox
@@ -70,7 +70,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checked="true"
-        android:text="Pair MAX30102 + Temp Sensor Node"
+        android:text="Pair ESP32-C3 Medical Sensor Node (MAX30102 + Temp)"
         android:textColor="@color/text_soft_charcoal"
         android:textSize="13sp" />
 </LinearLayout>

@@ -45,8 +45,9 @@ class DeviceAdapter(
 
         fun bind(device: Device, onDeviceClick: (Device) -> Unit) {
             val ctx = itemView.context
+            val nodeModel = ReportExporter.resolveNodeModel(device)
             deviceIdText.text = device.deviceId
-            deviceTypeRoomText.text = "${device.type} • Room ${device.roomId}"
+            deviceTypeRoomText.text = "$nodeModel • ${device.type} • Room ${device.roomId}"
 
             val isOnline = device.status.equals("ONLINE", ignoreCase = true)
             deviceStatusBadge.text = device.status

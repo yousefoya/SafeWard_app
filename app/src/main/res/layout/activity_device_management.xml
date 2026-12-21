@@ -177,7 +177,7 @@
             android:background="@drawable/bg_pill_rounded"
             android:gravity="center"
             android:paddingVertical="7dp"
-            android:text="Wi-Fi CSI"
+            android:text="ESP32-S3"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -190,7 +190,7 @@
             android:background="@drawable/bg_pill_rounded"
             android:gravity="center"
             android:paddingVertical="7dp"
-            android:text="Sensors"
+            android:text="ESP32-C3"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -225,14 +225,59 @@
         android:textColor="@color/text_muted_slate"
         android:visibility="gone" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/csiVisualizationButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/csi_soft_sky_mist"
+            android:text="CSI View"
+            android:textAllCaps="false"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/familyDashboardButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/status_safe_mint"
+            android:text="Family View"
+            android:textAllCaps="false"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/exportDevicesButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/surface_warm_linen"
+            android:text="Export PDF/CSV"
+            android:textAllCaps="false"
+            android:textColor="@color/text_soft_charcoal"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <Button
         android:id="@+id/addRoomButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:backgroundTint="@color/text_soft_charcoal"
         android:paddingVertical="12dp"
-        android:text="+ Add New Room &amp; ESP32 Node"
+        android:text="+ Add New Room (ESP32-S3 &amp; C3)"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textStyle="bold" />
