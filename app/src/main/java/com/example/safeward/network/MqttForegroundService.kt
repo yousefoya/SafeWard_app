@@ -24,6 +24,7 @@ import com.example.safeward.model.Device
 import com.example.safeward.model.RoomTelemetry
 import com.example.safeward.model.SecurityLog
 import com.example.safeward.model.SosAlert
+import com.example.safeward.ui.dashboard.FallAlertActivity
 import com.example.safeward.ui.dashboard.WardDashboardActivity
 import java.util.Collections
 import java.util.concurrent.CopyOnWriteArrayList
@@ -231,9 +232,11 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
     private fun postUrgentAlertNotification(roomId: String, message: String) {
         if (!shouldReceiveEmergencyNotifications(SessionManager(this).current()?.role)) return
         if (!canPostNotifications()) return
-        val alertIntent = Intent(this, WardDashboardActivity::class.java).apply {
-            putExtra(WardDashboardActivity.EXTRA_ALERT_ROOM_ID, roomId)
-            putExtra(WardDashboardActivity.EXTRA_ALERT_MESSAGE, message)
+        val notifId = URGENT_NOTIFICATION_BASE + roomId.hashCode()
+        val alertIntent = Intent(this, FallAlertActivity::class.java).apply {
+            putExtra(FallAlertActivity.EXTRA_ROOM_ID, roomId)
+            putExtra(FallAlertActivity.EXTRA_ALERT_MESSAGE, message)
+            putExtra(FallAlertActivity.EXTRA_NOTIFICATION_ID, notifId)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
         val pendingIntent = PendingIntent.getActivity(
@@ -256,7 +259,7 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
             .build()
 
         try {
-            NotificationManagerCompat.from(this).notify(URGENT_NOTIFICATION_BASE + roomId.hashCode(), notification)
+            NotificationManagerCompat.from(this).notify(notifId, notification)
         } catch (_: SecurityException) {
         }
     }

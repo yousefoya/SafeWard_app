@@ -441,14 +441,71 @@
                     android:textSize="13sp" />
 
                 <Button
+                    android:id="@+id/openCsiVizButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="6dp"
+                    android:backgroundTint="@color/csi_soft_sky_mist"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="CSI View"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="12sp" />
+
+                <Button
                     android:id="@+id/devicesButton"
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
                     android:backgroundTint="@color/status_safe_mint"
                     android:minWidth="0dp"
-                    android:paddingHorizontal="12dp"
-                    android:text="Devices &amp; Rooms"
+                    android:paddingHorizontal="10dp"
+                    android:text="Devices"
                     android:textAllCaps="false"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Room Status Filter Row (All / Fall / Movement) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/filterRoomsAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_pill_rounded"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="All"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/filterRoomsFall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_pill_rounded"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="Fall"
+                    android:textColor="@color/text_soft_charcoal"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/filterRoomsMovement"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_rounded"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="Movement"
                     android:textColor="@color/text_soft_charcoal"
                     android:textSize="12sp" />
             </LinearLayout>

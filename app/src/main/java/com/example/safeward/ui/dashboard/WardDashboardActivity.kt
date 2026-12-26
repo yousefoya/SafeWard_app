@@ -51,6 +51,7 @@ import com.example.safeward.network.ServerConfig
 import com.example.safeward.network.SessionManager
 import com.example.safeward.network.TelemetryClient
 import com.example.safeward.network.TelemetryClientFactory
+import com.example.safeward.ui.patient.CsiVisualizationActivity
 import com.example.safeward.ui.patient.DeviceManagementActivity
 import com.example.safeward.ui.patient.PatientProfileActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -81,7 +82,12 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
     private lateinit var heartNoteText: TextView
     private lateinit var secondaryVitalsText: TextView
     private lateinit var roomCountText: TextView
+    private lateinit var openCsiVizButton: Button
     private lateinit var devicesButton: Button
+    private lateinit var filterRoomsAll: TextView
+    private lateinit var filterRoomsFall: TextView
+    private lateinit var filterRoomsMovement: TextView
+    private var selectedRoomFilter: String = "ALL"
     private lateinit var simulationBar: View
     private lateinit var toastBanner: View
     private lateinit var toastIcon: ImageView
@@ -239,9 +245,22 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
             if (!isHomeScreen) finish()
         }
 
+        openCsiVizButton.setOnClickListener {
+            val targetRoomId = selectedRoomId ?: rooms.firstOrNull()?.roomId
+            val intent = Intent(this, CsiVisualizationActivity::class.java).apply {
+                if (targetRoomId != null) putExtra(CsiVisualizationActivity.EXTRA_ROOM_ID, targetRoomId)
+            }
+            startActivity(intent)
+        }
+
         devicesButton.setOnClickListener {
             startActivity(Intent(this, DeviceManagementActivity::class.java))
         }
+
+        filterRoomsAll.setOnClickListener { setRoomFilter("ALL") }
+        filterRoomsFall.setOnClickListener { setRoomFilter("FALL") }
+        filterRoomsMovement.setOnClickListener { setRoomFilter("MOVEMENT") }
+        updateRoomFilterStyles()
 
         findViewById<Button>(R.id.simulateFallButton).setOnClickListener { simulateFall() }
         findViewById<Button>(R.id.resetWardButton).setOnClickListener { resetWard() }
@@ -270,7 +289,11 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
         heartNoteText = findViewById(R.id.heartNoteText)
         secondaryVitalsText = findViewById(R.id.secondaryVitalsText)
         roomCountText = findViewById(R.id.roomCountText)
+        openCsiVizButton = findViewById(R.id.openCsiVizButton)
         devicesButton = findViewById(R.id.devicesButton)
+        filterRoomsAll = findViewById(R.id.filterRoomsAll)
+        filterRoomsFall = findViewById(R.id.filterRoomsFall)
+        filterRoomsMovement = findViewById(R.id.filterRoomsMovement)
         simulationBar = findViewById(R.id.simulationBar)
         toastBanner = findViewById(R.id.toastBanner)
         toastIcon = findViewById(R.id.toastIcon)
@@ -403,7 +426,37 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
             lead.breathingRpm
         )
 
-        roomAdapter.submitList(rooms.toList(), selectedRoomId, deviceRssiByRoom.toMap())
+        val filteredRooms = when (selectedRoomFilter) {
+            "FALL" -> rooms.filter { isFall(it) }
+            "MOVEMENT" -> rooms.filter { it.csiStatus.equals("MOVEMENT", ignoreCase = true) }
+            else -> rooms.toList()
+        }
+        roomAdapter.submitList(filteredRooms, selectedRoomId, deviceRssiByRoom.toMap())
+    }
+
+    private fun setRoomFilter(filter: String) {
+        selectedRoomFilter = filter
+        updateRoomFilterStyles()
+        renderDashboard()
+    }
+
+    private fun updateRoomFilterStyles() {
+        val pills = listOf(
+            "ALL" to filterRoomsAll,
+            "FALL" to filterRoomsFall,
+            "MOVEMENT" to filterRoomsMovement
+        )
+        pills.forEach { (key, view) ->
+            val selected = key == selectedRoomFilter
+            val bgRes = if (selected) R.color.text_soft_charcoal else R.color.surface_warm_linen
+            val fgRes = if (selected) R.color.white else R.color.text_soft_charcoal
+            ViewCompat.setBackgroundTintList(
+                view,
+                android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, bgRes))
+            )
+            view.setTextColor(ContextCompat.getColor(this, fgRes))
+            view.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
     }
 
     private fun simulateFall() {
@@ -533,6 +586,15 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
         activeAlertRoom = null
 
         if (room != null) {
+            val nowMs = System.currentTimeMillis()
+            val responseSec = ((nowMs - alertStartMs) / 1000L).coerceAtLeast(0L)
+            getSharedPreferences(FallAlertActivity.PREFS_ALERTS, MODE_PRIVATE)
+                .edit()
+                .putLong(FallAlertActivity.KEY_LAST_ACK_AT, nowMs)
+                .putString(FallAlertActivity.KEY_LAST_ACK_ROOM, room.roomId)
+                .putLong(FallAlertActivity.KEY_LAST_RESPONSE_SEC, responseSec)
+                .apply()
+
             val handled = room.copy(
                 csiStatus = "NORMAL",
                 fallDetected = false,
@@ -543,8 +605,8 @@ class WardDashboardActivity : AppCompatActivity(), TelemetryClient.Listener {
             val idx = rooms.indexOfFirst { it.roomId == room.roomId }
             if (idx >= 0) rooms[idx] = handled
             renderDashboard()
-            addNotification(room.roomId, "Handled fall alert in Room ${room.roomId} (${room.patientName})", "NORMAL")
-            Toast.makeText(this, "Room ${room.roomId} marked as handled.", Toast.LENGTH_SHORT).show()
+            addNotification(room.roomId, "Handled fall alert in Room ${room.roomId} in ${responseSec}s (${room.patientName})", "NORMAL")
+            Toast.makeText(this, "Room ${room.roomId} acknowledged (${responseSec}s).", Toast.LENGTH_SHORT).show()
         }
     }
 

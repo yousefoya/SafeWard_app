@@ -55,6 +55,13 @@
                 android:exported="false"
                 android:showWhenLocked="true"
                 android:turnScreenOn="true" />
+        <activity
+                android:name=".ui.dashboard.FallAlertActivity"
+                android:exported="false"
+                android:excludeFromRecents="true"
+                android:launchMode="singleTop"
+                android:showWhenLocked="true"
+                android:turnScreenOn="true" />
         <service
                 android:name=".network.MqttForegroundService"
                 android:exported="false"
