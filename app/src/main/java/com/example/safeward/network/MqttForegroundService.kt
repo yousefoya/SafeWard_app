@@ -126,13 +126,12 @@ class MqttForegroundService : Service(), TelemetryClient.Listener {
 
     override fun onRoomTelemetry(room: RoomTelemetry) {
         listeners.forEach { it.onRoomTelemetry(room) }
-        val isFall = room.fallDetected || room.csiStatus.equals("FALL_DETECTED", ignoreCase = true)
+        val assessment = VitalsRiskAnalyzer.evaluate(room)
         val role = SessionManager(this).current()?.role
-        if (isFall && shouldReceiveEmergencyNotifications(role) && !uiActive &&
-            alertedNonces.add("fall_${room.roomId}_${room.nonce}")
+        if (assessment.isCritical && shouldReceiveEmergencyNotifications(role) && !uiActive &&
+            alertedNonces.add("alert_${room.roomId}_${room.nonce}")
         ) {
-            val msg = "Fall detected in Room ${room.roomId} — ${room.patientName} (HR ${room.heartRateBpm} bpm)"
-            postUrgentAlertNotification(room.roomId, msg)
+            postUrgentAlertNotification(room.roomId, assessment.summaryFor(room))
         }
     }
 
